@@ -1,5 +1,5 @@
 # Neural Correlates of Emotion
-## EEG-Based Classification of Affective Dimensions: Valence, Arousal, and Dominance
+## Does Emotion Need a Third Dimension? Exploratory Evidence on Valence, Arousal, and Dominance in Oscillatory EEG Features
 
 [![Paper Preprint](https://img.shields.io/badge/Zenodo-Paper%20Preprint-87CEEB?logo=zenodo)](https://doi.org/10.5281/zenodo.25057693)
 
@@ -11,7 +11,7 @@
 
 ## What This Project Is
 
-This project uses the DEAP dataset, a publicly available multimodal dataset containing 32-channel EEG recordings and peripheral physiological signals from 32 subjects watching music video stimuli, to build and evaluate a classification pipeline for emotional state across three affective dimensions: valence, arousal, and dominance. The scientific question is whether dominance acts as a separate neural axis alongside valence and arousal, which bears on the debate between Russell's (1980) two-axis circumplex model and Mehrabian and Russell's (1974) three-dimensional PAD model. The paper concludes that these data cannot settle the question. All conclusions are exploratory.
+This project uses the DEAP dataset, a publicly available multimodal dataset containing 32-channel EEG recordings and peripheral physiological signals from 32 subjects watching music video stimuli, to build and evaluate a classification pipeline for emotional state across three affective dimensions: valence, arousal, and dominance. The scientific question is whether dominance acts as a separate neural axis alongside valence and arousal, which bears on the debate between Russell's (1980) two-axis circumplex model and Mehrabian and Russell's (1974) three-dimensional PAD model. All conclusions are exploratory.
 
 The pipeline extracts log-transformed Welch power spectral density features across four frequency bands (theta 4 to 8 Hz, alpha 8 to 13 Hz, beta 13 to 30 Hz, gamma 30 to 45 Hz) for all 32 EEG channels, plus three frontal alpha asymmetry features, which gives 131 EEG features (the peripheral channels add 8 trial mean features). SVM and Random Forest classifiers are trained independently per dimension under two evaluation regimes: leave one subject out (LOSO) cross subject generalization, and within subject 5 fold cross validation. Permutation importance is computed on held out test data. Shuffled label nulls and matched per band nulls test whether accuracies exceed chance, and split half reliability tests whether importance vectors are stable enough to compare across dimensions.
 
@@ -90,6 +90,8 @@ eegec-deap/
 └── roadmap.md
 ```
 
+The `paper/` and `results/` folders are kept locally and are not included in the repository. Notebooks 01 and 04 contain their figure code inline and have not been re-run since editing, so run the notebooks in order (01 to 04) before relying on their printed outputs. Notebook 04 also contains a Russell simulation (cells 30 to 33) that the paper does not report, and its printed valence and dominance correlation (-0.039) differs slightly from the paper's table value (-0.036). Its gap cell prints a dominance LOSO SVM accuracy of 0.537 and a gap of +0.035 because it uses the 31 subjects with within subject dominance results, while the LOSO row in the results table (0.550) uses all 32.
+
 ---
 
 ## Research Questions
@@ -126,6 +128,8 @@ Five research questions organized the analysis. Each is listed with its conclusi
 
 Binomial sign test (per-subject within-subject SVM): dominance 24/31 subjects above 0.50 (p=0.0017), arousal 22/32 (p=0.0251), valence 17/32 (p=0.430, not significant). These counts show how many subjects scored above 0.50, not how many scored significantly above chance. LOSO RF does not exceed the shuffled-label null for any target (null p95: valence 0.534, arousal 0.529, dominance 0.527).
 
+Random forests used 150 trees for the main results and 50 trees for the shuffled-label and matched per-band nulls. Within-subject folds are shuffled and stratified (random_state=42), so neighboring trials from one session can fall in both training and test sets, and slow drift in the signal or the ratings may contribute to within-subject accuracy.
+
 ### Primary Findings
 
 **Finding 1 (RQ1, suggestive):** Beta only and gamma only single band models exceed matched per band null distributions for cross subject valence classification (both p=0.015), but the result does not survive correction across all 12 tests (adjusted p=0.090). The full 131 feature model (0.491) scores below both single band valence models, although theta only (0.495) and alpha only (0.504) models are also near chance, so weak features may dilute the forest.
@@ -135,21 +139,6 @@ Binomial sign test (per-subject within-subject SVM): dominance 24/31 subjects ab
 **Finding 3:** Dominance is classified above chance within most individuals under random folds (highest within subject SVM accuracy, 24/31 subjects above 0.50), while cross subject accuracy is mixed (LOSO SVM 0.550, LOSO RF 0.490). The gap comparisons cannot confirm that dominance differs from valence or arousal in this respect.
 
 **Finding 4:** LOSO RF does not exceed the shuffled label null for any affective target, so the full models are indistinguishable from chance across participants. Within subject folds were random, so slow drift in the signal or in the ratings could contribute to within subject accuracy, which the study did not test.
-
----
-
-## Notes on This Version
-
-This README describes paper v2 (Zenodo, 10.5281/zenodo.25057693), which replaces the earlier preprint (10.5281/zenodo.20108739). Earlier versions of this README described the results as evidence for neural dissociability and as formally established band effects. Paper v2 uses more cautious language, and this README now matches it. The RQ1 p values changed from 0.010 to 0.015 after switching to the tie inclusive permutation formula (b+1)/(m+1).
-
-Known caveats and possible mishaps:
-- Notebooks 01 and 04 now hold their figure code inline and were edited after their last full execution. They have not been re run since editing, so run the notebooks in order (01 to 04) before relying on their printed outputs.
-- Random forests used 150 trees for the main results and 50 trees for the shuffled label and matched per band nulls.
-- Within subject folds use shuffled stratified splitting (random_state=42), so neighboring trials from one session can fall in both training and test sets.
-- Notebook 04 contains a Russell simulation (cells 30 to 33) that the paper does not report. Its printed LOSO RF valence and dominance correlation (-0.039) differs slightly from the paper's table value (-0.036).
-- Notebook 04's gap cell prints a dominance LOSO SVM accuracy of 0.537 and a gap of +0.035 because it uses the 31 subjects with within subject dominance results. The LOSO row in the table above (0.550) uses all 32.
-- Valence and arousal ratings include values below 1 (110 and 53 trials) as stored in the distributed DEAP files. The saved labels match the raw files exactly.
-- The paper/ and results/ folders are kept locally and are not part of this repository. data/ is not included either, since DEAP is distributed on registration.
 
 ---
 
@@ -174,7 +163,6 @@ jupyter
 If you use this code or build on this work, please cite:
 
 ```
-Khare, S. (2026). Neural Correlates of Emotion
-Does Emotion Need a Third Dimension? Exploratory Evidence on Valence, Arousal, and Dominance in Oscillatory EEG Features. University of California, Davis. Zenodo. https://doi.org/10.5281/zenodo.25057693
-https://github.com/shlokye16/eegec-deap
+Khare, S. (2026). Does Emotion Need a Third Dimension? Exploratory Evidence on Valence, Arousal, and Dominance in Oscillatory EEG Features. Zenodo. https://doi.org/10.5281/zenodo.25057693
+Khare, S. (2026). Neural Correlates of Emotion (eegec-deap) [Source code]. GitHub. https://github.com/shlokye16/eegec-deap
 ```
